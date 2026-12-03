@@ -1,7 +1,7 @@
 let modInfo = {
-	name: "The ??? Tree",
-	author: "nobody",
-	pointsName: "points",
+	name: "The Lego Tree",
+	author: "IkTheFirst",
+	pointsName: "Lego Bricks",
 	modFiles: ["layers.js", "tree.js"],
 
 	discordName: "",
@@ -12,8 +12,8 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "0.0",
-	name: "Literally nothing",
+	num: "1352009",
+	name: "The Lego Tree",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
