@@ -42,12 +42,19 @@ function getPointGen() {
 		return new Decimal(0)
 
 	let gain = new Decimal(1)
-	if (hasUpgrade('p', 11)) gain = gain.plus(1)
-	if (hasUpgrade('p', 12)) gain = gain.plus(2)
-	if (hasUpgrade('p', 13)) gain = gain.times(2)
-	if (hasUpgrade('p', 14)) gain = gain.times(2)
-	if (hasUpgrade('p', 21)) gain = gain.times(upgradeEffect('p', 21))
-	if (hasUpgrade('p', 23)) gain = gain.pow(1.1)
+	// adition
+	if (hasUpgrade('r', 11)) gain = gain.plus(1)
+	if (hasUpgrade('r', 12)) gain = gain.plus(2)
+	// multipliers
+	if (hasUpgrade('r', 13)) gain = gain.times(2)
+	if (hasUpgrade('r', 14)) gain = gain.times(2)
+	if (hasUpgrade('d', 11)) gain = gain.times(2)
+	if (hasUpgrade('r', 21)) gain = gain.times(upgradeEffect('r', 21))
+	// exponents
+	if (hasUpgrade('r', 23)) gain = gain.pow(1.1)
+	if (hasUpgrade('d', 14)) gain = gain.pow(1.1)
+	// Buyables 
+	gain = gain.times(buyableEffect('d', 11))
 	return gain
 }
 

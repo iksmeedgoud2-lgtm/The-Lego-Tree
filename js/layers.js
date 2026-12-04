@@ -1,4 +1,4 @@
-addLayer("p", {
+addLayer("r", {
     name: "Refined Oil", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "R", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
@@ -15,7 +15,7 @@ addLayer("p", {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
-        if (hasUpgrade('p', 22)) mult = mult.times(upgradeEffect('p', 22))
+        if (hasUpgrade('r', 22)) mult = mult.times(upgradeEffect('r', 22))
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -56,6 +56,17 @@ upgrades: {
             return hasUpgrade(this.layer,13)
         },
     },
+    15:{
+    title: "Dye?.",
+    description: "Unlock a new layer.",
+    cost: new Decimal(20),
+    onPurchase() {
+            player.d.unlocked = true
+        },
+        unlocked(){
+            return hasUpgrade(this.layer,14)
+        },
+    },
     21:{
     title: "Even even faster.",
     description: "Refined oil boost oil.",
@@ -65,7 +76,7 @@ upgrades: {
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
     cost: new Decimal(25),
         unlocked(){
-            return hasUpgrade(this.layer,14)
+            return hasUpgrade(this.layer,15)
         },
     },
     22:{
@@ -89,33 +100,41 @@ upgrades: {
         },
     },
     24:{
+    title: "Dyed.",
+    description: "x2 dye production.",
+    cost: new Decimal(500),
+        unlocked(){
+            return hasUpgrade(this.layer,23)
+        },
+    },
+    25:{
     title: "New layer?",
     description: "Unlock a new layer.",
     cost: new Decimal(1000),
     onPurchase() {
-            player.l.unlocked = true
+            player.p.unlocked = true
         },
         unlocked(){
-            return hasUpgrade(this.layer,23)
+            return hasUpgrade(this.layer,24)
         },
     },
 },
 }),
 
-addLayer("l", {
-    name: "Lego Bricks", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "L", // This appears on the layer's node. Default is the id with the first letter capitalized
+addLayer("p", {
+    name: "Plastic", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "P", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
 		points: new Decimal(0),
     }},
-    branches: ["p"],
+    branches: ["r"],
     color: "#e5642c",
     requires: new Decimal(1000), // Can be a function that takes requirement increases into account
-    resource: "Lego Bricks", // Name of prestige currency
+    resource: "plastic", // Name of prestige currency
     baseResource: "Refined Oil", // Name of resource prestige is based on
-    baseAmount() {return player.p.points}, // Get the current amount of baseResource
+    baseAmount() {return player.r.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
@@ -127,13 +146,140 @@ addLayer("l", {
     },
     row: 1, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
-        {key: "l", description: "l: Reset for Lego Bricks", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+        {key: "p", description: "p: Reset for plastic", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){
-        return hasUpgrade("p", 24) || player[this.layer].unlocked 
+        return hasUpgrade("r", 25) || player[this.layer].unlocked 
     },
     canReset() { 
-        return hasUpgrade("p", 24) && tmp[this.layer].baseAmount.gte(tmp[this.layer].requires) 
+        return hasUpgrade("r", 25) && tmp[this.layer].baseAmount.gte(tmp[this.layer].requires) 
     },
 
+}),
+
+addLayer("d", {
+    name: "Dye", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "D", // This appears on the layer's node. Default is the id with the first letter capitalized
+    position: 1, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: false,
+		points: new Decimal(1),
+    }},
+    color: "#dc4b85",
+    requires: new Decimal(1000), // Can be a function that takes requirement increases into account
+    resource: "dye", // Name of prestige currency
+    baseResource: "", // Name of resource prestige is based on
+    baseAmount() {return player.r.points}, // Get the current amount of baseResource
+    type: "none", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 0, // Row the layer is in on the tree (0 is the first row)
+    // Calculate how much dye you gain per second
+    dyeGain() {
+        if (!player[this.layer].unlocked) return new Decimal(0)
+        let gain = new Decimal(1) // Produces 1 dye/sec by default
+        if (hasUpgrade('r', 24)) gain = gain.times(2)
+        if (hasUpgrade('d', 12)) gain = gain.times(2)
+        if (hasUpgrade('d', 13)) gain = gain.times(2)
+        return gain
+    },
+    update(diff) {
+        if (hasUpgrade("r", 15)) player[this.layer].unlocked = true
+        if (player[this.layer].unlocked) {
+            player[this.layer].points = player[this.layer].points.add(this.dyeGain().times(diff))
+        }
+    },
+    tabFormat:{ 
+        "upgrades":{
+        "content":[
+        "main-display",
+        ["display-text", function() { return "You are gaining " + format(layers.d.dyeGain()) + " dye per second" }],
+        "blank",
+        "upgrades",
+    ],
+},
+    "Buyables": {
+        // Optional: hides the subtab button until upgrade 15 is bought
+        unlocked() { return hasUpgrade("d", 15) }, 
+        content: [
+            "main-display",
+            ["display-text", function() { return "You are gaining " + format(layers.d.dyeGain()) + " dye per second" }],
+            "blank",
+            "buyables",
+        ],
+    },
+    },
+    layerShown(){
+        return hasUpgrade("r", 15) || player[this.layer].unlocked 
+    },
+    canReset() { 
+        return hasUpgrade("r", 15) && tmp[this.layer].baseAmount.gte(tmp[this.layer].requires) 
+    },
+upgrades:{
+    11: {
+    title: "Colored oil?",
+    description: "x2 oil/s.",
+    cost: new Decimal(10),
+    },
+    12: {
+    title: "More dye.",
+    description: "x2 dye.",
+    cost: new Decimal(20),
+        unlocked(){
+            return hasUpgrade(this.layer,11)
+        },
+    },
+    13: {
+    title: "Even more dye.",
+    description: "x2 dye again.",
+    cost: new Decimal(40),
+        unlocked(){
+            return hasUpgrade(this.layer,12)
+        },
+    },
+    14: {
+    title: "Oiled up.",
+    description: "^1.1 oil/s.",
+    cost: new Decimal(75),
+        unlocked(){
+            return hasUpgrade(this.layer,13)
+        },
+    },
+    15: {
+    title: "Buyable?.",
+    description: "Unlock your first buyable.",
+    cost: new Decimal(100),
+        unlocked(){
+            return hasUpgrade(this.layer,14)
+        },
+    },
+},
+buyables: {
+    11: {
+        cost(x) { return new Decimal(100).mul(2).pow(x) },
+        display() { return "Boost oil" },
+        unlocked() { return hasUpgrade(this.layer, 15) }, 
+        canAfford() { return player[this.layer].points.gte(this.cost()) },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        effect(x) {
+            return new Decimal(1.5).pow(x)
+        },
+        display() { 
+            let amount = getBuyableAmount(this.layer, this.id)
+            return "Multiplies oil gain by 1.5x per level.<br>" +
+                   "Amount: " + formatWhole(amount) + "<br>" +
+                   "Currently: " + format(this.effect()) + "x<br>" +
+                   "Cost: " + format(this.cost()) + " dye"
+        },
+    },
+},
 })
