@@ -13,9 +13,29 @@ addLayer("r", {
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
+    doReset(resettingLayer) {
+        // Don't reset if triggered by the same row or a lower row
+        if (layers[resettingLayer].row <= this.row) return;
+
+        let keep = [];
+        let keptUpgrades = [];
+
+        // Check if the milestone is unlocked (or being unlocked on this reset)
+        if (hasMilestone("p", 0) || player.p.points.gte(1)) {
+            if (hasUpgrade("r", 15)) keptUpgrades.push(15);
+            if (hasUpgrade("r", 25)) keptUpgrades.push(25);
+        }
+
+        // Wipe the layer normally
+        layerDataReset(this.layer, keep);
+
+        // Restore only the saved upgrades
+        player[this.layer].upgrades.push(...keptUpgrades);
+    },
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         if (hasUpgrade('r', 22)) mult = mult.times(upgradeEffect('r', 22))
+        if (hasUpgrade('d', 21)) mult = mult.times(2)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -152,9 +172,38 @@ addLayer("p", {
         return hasUpgrade("r", 25) || player[this.layer].unlocked 
     },
     canReset() { 
-        return hasUpgrade("r", 25) && tmp[this.layer].baseAmount.gte(tmp[this.layer].requires) 
+        return (hasUpgrade("r", 25) || player[this.layer].unlocked) && tmp[this.layer].baseAmount.gte(tmp[this.layer].requires) 
     },
+    tabFormat: {
+    "upgrades": {
+        content: [
+        "main-display",
+        "prestige-button",
+        "blank",
+        "upgrades",
+        ],
+    },
+    "Milestones": {
+        content: [
+            "milestones"
+        ],
+    },
+},
 
+upgrades:{
+    11: {
+    title: "More dye",
+    description: "^1.2 dye.",
+    cost: new Decimal(2),
+    },
+},
+milestones: {
+    0: {
+        requirementDescription: "Get 1 Plastic",
+        effectDescription: "Keep upgrade 15 and 25 in Refined Oil.",
+        done() { return player.p.points.gte(1) },
+    },
+},
 }),
 
 addLayer("d", {
@@ -165,8 +214,16 @@ addLayer("d", {
         unlocked: false,
 		points: new Decimal(1),
     }},
+    doReset(resettingLayer) {
+    if (resettingLayer == "p" || layers[resettingLayer].row <= this.row) return;
+    layerDataReset(this.layer);
+    },
+    shouldNotify() {
+        return hasUpgrade("d", 15) && tmp.d.buyables[11].canAfford
+    },
+    glowColor: "#890037",
     color: "#dc4b85",
-    requires: new Decimal(1000), // Can be a function that takes requirement increases into account
+    requires: new Decimal(0), // Can be a function that takes requirement increases into account
     resource: "dye", // Name of prestige currency
     baseResource: "", // Name of resource prestige is based on
     baseAmount() {return player.r.points}, // Get the current amount of baseResource
@@ -187,6 +244,7 @@ addLayer("d", {
         if (hasUpgrade('r', 24)) gain = gain.times(2)
         if (hasUpgrade('d', 12)) gain = gain.times(2)
         if (hasUpgrade('d', 13)) gain = gain.times(2)
+        if (hasUpgrade('p', 11)) gain = gain.pow(1.2)
         return gain
     },
     update(diff) {
@@ -205,8 +263,10 @@ addLayer("d", {
     ],
 },
     "Buyables": {
-        // Optional: hides the subtab button until upgrade 15 is bought
         unlocked() { return hasUpgrade("d", 15) }, 
+        shouldNotify() { return hasUpgrade("d", 15) && tmp.d.buyables[11].canAfford 
+        },
+        glowColor: "#890037",
         content: [
             "main-display",
             ["display-text", function() { return "You are gaining " + format(layers.d.dyeGain()) + " dye per second" }],
@@ -252,18 +312,26 @@ upgrades:{
         },
     },
     15: {
-    title: "Buyable?.",
+    title: "Buyable?",
     description: "Unlock your first buyable.",
     cost: new Decimal(100),
         unlocked(){
             return hasUpgrade(this.layer,14)
         },
     },
+    21: {
+    title: "More Refined oil.",
+    description: "x2 Refined oil.",
+    cost: new Decimal(250),
+        unlocked(){
+            return hasUpgrade(this.layer,15)
+        },
+    },
 },
 buyables: {
     11: {
-        cost(x) { return new Decimal(100).mul(2).pow(x) },
-        display() { return "Boost oil" },
+        cost(x) { return new Decimal(100).mul(new Decimal(1.6).pow(x)) },
+        title: "Boost oil",
         unlocked() { return hasUpgrade(this.layer, 15) }, 
         canAfford() { return player[this.layer].points.gte(this.cost()) },
         buy() {
