@@ -15,11 +15,11 @@ addLayer("r", {
     exponent: 0.5, // Prestige currency exponent
     doReset(resettingLayer) {
         // Don't reset if triggered by the same row or a lower row
-        if (layers[resettingLayer].row <= this.row) return;
+        if (layers[resettingLayer].row <= this.row || ["rd", "bd", "yd"].includes(resettingLayer)) return;
 
         let keep = [];
         let keptUpgrades = [];
-
+    
         // Check if the milestone is unlocked (or being unlocked on this reset)
         if (hasMilestone("p", 0)) {
             if (hasUpgrade("r", 15)) keptUpgrades.push(15);
@@ -150,6 +150,10 @@ addLayer("p", {
         unlocked: false,
 		points: new Decimal(0),
     }},
+    doReset(resettingLayer) {
+    if (layers[resettingLayer].row <= this.row || ["rd", "bd", "yd"].includes(resettingLayer)) return;
+    layerDataReset(this.layer);
+    },
     branches: ["r"],
     color: "#e5642c",
     requires: new Decimal(1000), // Can be a function that takes requirement increases into account
@@ -368,7 +372,7 @@ upgrades:{
         },
     },
     25: {
-    title: "New layer?",
+    title: "Newer layer?",
     description: "Unlock the colored dye layer!",
     cost: new Decimal(2500),
         unlocked(){
@@ -404,11 +408,15 @@ buyables: {
 addLayer("c", {
     name: "Colored dye", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
+    tooltip() { return "Colored Dye" },
     position: 1, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
 		points: new Decimal(0),
     }},
+    update(diff) {
+    if (hasUpgrade("d", 25)) player[this.layer].unlocked = true
+    },
     branches: ["d"],
     color: "#e7dbd6",
     baseAmount() {return player.r.points}, // Get the current amount of baseResource
@@ -429,20 +437,48 @@ addLayer("c", {
         "blank",
         // Each inner array is a horizontal row in your mini-tree
         ["tree", [
-            ["sub1"],
-            ["sub2", "sub3"]
+            ["rd","yd","bd"],
         ]]
     ],
 })
-addLayer("sub1", {
+addLayer("rd", {
     name: "Red Dye",
     symbol: "R",
+    returnTab: "c",
     color: "#ff4444",
     resource: "red dye",
     row: 2,
     baseResource: "dye",
     baseAmount() { return player.d.points },
-    requires: new Decimal(100),
+    requires: new Decimal(2500),
+    type: "normal",
+    exponent: 0.5,
+    startData() { return { unlocked: true, points: new Decimal(0) } },
+})
+addLayer("yd", {
+    name: "Yellow Dye",
+    symbol: "Y",
+    returnTab: "c",
+    color: "#eeff35",
+    resource: "Yellow dye",
+    row: 2,
+    baseResource: "dye",
+    baseAmount() { return player.d.points },
+    requires: new Decimal(2500),
+    type: "normal",
+    exponent: 0.5,
+    startData() { return { unlocked: true, points: new Decimal(0) } },
+})
+addLayer("bd", {
+    name: "Blue Dye",
+    symbol: "B",
+    returnTab: "c",
+    color: "#491ef8",
+    resource: "Blue dye",
+    row: 2,
+    baseResource: "dye",
+    baseAmount() { return player.d.points },
+    requires: new Decimal(2500),
     type: "normal",
     exponent: 0.5,
     startData() { return { unlocked: true, points: new Decimal(0) } },

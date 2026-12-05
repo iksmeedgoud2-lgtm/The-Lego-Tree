@@ -3,7 +3,10 @@ var layoutInfo = {
     startNavTab: "tree-tab",
 	showTree: true,
 
-    treeLayout: ""
+    treeLayout:  [
+        ["r", "d"], // Row 0 on your main tree (adjust to match your existing layers)
+        ["p", "c"]  // Row 1 on your main tree
+    ]
 
     
 }
