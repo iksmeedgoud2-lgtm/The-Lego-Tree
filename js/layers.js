@@ -25,6 +25,22 @@ addLayer("r", {
             if (hasUpgrade("r", 15)) keptUpgrades.push(15);
             if (hasUpgrade("r", 25)) keptUpgrades.push(25);
         }
+        if (hasMilestone("p", 1)) {
+            if (hasUpgrade("r", 14)) keptUpgrades.push(14);
+            if (hasUpgrade("r", 24)) keptUpgrades.push(24);
+        }
+        if (hasMilestone("p", 2)) {
+            if (hasUpgrade("r", 13)) keptUpgrades.push(13);
+            if (hasUpgrade("r", 23)) keptUpgrades.push(23);
+        }
+        if (hasMilestone("p", 3)) {
+            if (hasUpgrade("r", 12)) keptUpgrades.push(12);
+            if (hasUpgrade("r", 22)) keptUpgrades.push(22);
+        }
+        if (hasMilestone("p", 4)) {
+            if (hasUpgrade("r", 11)) keptUpgrades.push(11);
+            if (hasUpgrade("r", 21)) keptUpgrades.push(21);
+        }
 
         // Wipe the layer normally
         layerDataReset(this.layer, keep);
@@ -34,9 +50,13 @@ addLayer("r", {
     },
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        // add
+        if (hasUpgrade('p', 12)) mult = mult.add(5)
+        // mults
         if (hasUpgrade('r', 22)) mult = mult.times(upgradeEffect('r', 22))
         if (hasUpgrade('d', 21)) mult = mult.times(2)
         if (hasUpgrade('d', 24)) mult = mult.times(upgradeEffect('d', 24))
+        // exp
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -52,33 +72,45 @@ upgrades: {
     title: "Get a pumpjack!",
     description: "+1 oil/s.",
     cost: new Decimal(1),
+    onPurchase() {
+            player.d.unlocked = true
+        },
     },
     12: {
     title: "Two more pumpjacks.",
     description: "+2 oil/s.",
     cost: new Decimal(2),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,11)
+            return hasUpgrade(this.layer,11)|| hasMilestone("p", 3)
         },
     },
     13:{
     title: "Faster pumjacks.",
     description: "x2 oil/s.",
     cost: new Decimal(5),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,12)
+            return hasUpgrade(this.layer,12)|| hasMilestone("p", 2)
         },
     },
     14:{
     title: "Even faster pumjacks.",
     description: "x2 oil/s again.",
     cost: new Decimal(10),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,13)
+            return hasUpgrade(this.layer,13)|| hasMilestone("p", 1)
         },
     },
     15:{
-    title: "Dye?.",
+    title: "Dye?",
     description: "Unlock a new layer.",
     cost: new Decimal(20),
     onPurchase() {
@@ -96,8 +128,11 @@ upgrades: {
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
     cost: new Decimal(25),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,15) && hasUpgrade(this.layer,14)
+            return hasUpgrade(this.layer,15) && hasUpgrade(this.layer,14)&& hasUpgrade(this.layer,13)&& hasUpgrade(this.layer,12)&& hasUpgrade(this.layer,11)|| hasMilestone("p", 4)
         },   
     },
     22:{
@@ -108,24 +143,33 @@ upgrades: {
         return player.points.add(1).pow(0.2)
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,21)
+            return hasUpgrade(this.layer,21)|| hasMilestone("p", 3)
         },
     },
     23:{
     title: "Faster^2 pumpjacks.",
     description: "^1.1 oil production.",
     cost: new Decimal(200),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,22)
+            return hasUpgrade(this.layer,22)|| hasMilestone("p", 2)
         },
     },
     24:{
     title: "Dyed.",
     description: "x2 dye production.",
     cost: new Decimal(500),
+    onPurchase() {
+            player.d.unlocked = true
+        },
         unlocked(){
-            return hasUpgrade(this.layer,23)
+            return hasUpgrade(this.layer,23)|| hasMilestone("p", 1)
         },
     },
     25:{
@@ -161,7 +205,7 @@ addLayer("p", {
     baseResource: "Refined Oil", // Name of resource prestige is based on
     baseAmount() {return player.r.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.5, // Prestige currency exponent
+    exponent: 0.15, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         return mult
@@ -197,9 +241,23 @@ addLayer("p", {
 
 upgrades:{
     11: {
-    title: "More dye",
+    title: "More dye.",
     description: "^1.2 dye.",
     cost: new Decimal(2),
+    },
+    12: {
+    title: "Based Refined Oil",
+    description: "Add 5 to the Refined Oil base.",
+    cost: new Decimal(4),
+    },
+    13: {
+    title: "Plastic dye?",
+    description: "Plastic boost dye.",
+    cost: new Decimal(10),
+     effect() {
+        return player[this.layer].points.add(1).pow(0.5)
+        },
+    effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
     },
 },
 milestones: {
@@ -207,6 +265,26 @@ milestones: {
         requirementDescription: "Get 1 Plastic",
         effectDescription: "Keep upgrade 15 and 25 in Refined Oil.",
         done() { return player.p.points.gte(1) },
+    },
+    1: {
+        requirementDescription: "Get 3 Plastic",
+        effectDescription: "Keep upgrade 14 and 24 in Refined Oil.",
+        done() { return player.p.points.gte(3) },
+    },
+    2: {
+        requirementDescription: "Get 7 Plastic",
+        effectDescription: "Keep upgrade 13 and 23 in Refined Oil.",
+        done() { return player.p.points.gte(7) },
+    },
+    3: {
+        requirementDescription: "Get 15 Plastic",
+        effectDescription: "You know it by now. Keep upgrade 12 and 22 in Refined Oil.",
+        done() { return player.p.points.gte(15) },
+    },
+    4: {
+        requirementDescription: "Get 30 Plastic",
+        effectDescription: "Keep upgrade 11 and 21 in Refined Oil.",
+        done() { return player.p.points.gte(30) },
     },
 },
 }),
@@ -251,6 +329,7 @@ addLayer("d", {
         if (hasUpgrade('d', 12)) gain = gain.times(2)
         if (hasUpgrade('d', 13)) gain = gain.times(2)
         if (hasUpgrade('d', 22)) gain = gain.times(upgradeEffect('d', 22))
+        if (hasUpgrade('p', 13)) gain = gain.times(upgradeEffect('p', 13))
         // exponents
         if (hasUpgrade('p', 11)) gain = gain.pow(1.2)
         return gain
@@ -364,7 +443,7 @@ upgrades:{
     description: "Dye boost Refined Oil.",
     cost: new Decimal(1000),
     effect() {
-        return player[this.layer].points.add(1).pow(0.3)
+        return player[this.layer].points.add(1).pow(0.15)
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
         unlocked(){
