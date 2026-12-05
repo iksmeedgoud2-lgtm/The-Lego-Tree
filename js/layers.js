@@ -510,6 +510,10 @@ addLayer("c", {
     },
     branches: ["d"],
     color: "#e7dbd6",
+    doReset(resettingLayer) {
+        if (layers[resettingLayer].row <= this.row || ["rd", "yd", "bd"].includes(resettingLayer)) return;
+        layerDataReset(this.layer);
+    },
     baseAmount() {return player.r.points}, // Get the current amount of baseResource
     type: "none", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
