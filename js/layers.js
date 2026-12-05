@@ -67,22 +67,20 @@ addLayer("r", {
         {key: "r", description: "r: Reset for Refined Oil", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return true},
+passiveGeneration(){
+    if (hasUpgrade('p', 15)) return 0.01
+    return 0
+},
 upgrades: {
     11: {
     title: "Get a pumpjack!",
     description: "+1 oil/s.",
     cost: new Decimal(1),
-    onPurchase() {
-            player.d.unlocked = true
-        },
     },
     12: {
     title: "Two more pumpjacks.",
     description: "+2 oil/s.",
     cost: new Decimal(2),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,11)|| hasMilestone("p", 3)
         },
@@ -91,9 +89,6 @@ upgrades: {
     title: "Faster pumjacks.",
     description: "x2 oil/s.",
     cost: new Decimal(5),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,12)|| hasMilestone("p", 2)
         },
@@ -102,9 +97,6 @@ upgrades: {
     title: "Even faster pumjacks.",
     description: "x2 oil/s again.",
     cost: new Decimal(10),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,13)|| hasMilestone("p", 1)
         },
@@ -128,9 +120,6 @@ upgrades: {
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
     cost: new Decimal(25),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,15) && hasUpgrade(this.layer,14)&& hasUpgrade(this.layer,13)&& hasUpgrade(this.layer,12)&& hasUpgrade(this.layer,11)|| hasMilestone("p", 4)
         },   
@@ -143,9 +132,6 @@ upgrades: {
         return player.points.add(1).pow(0.2)
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,21)|| hasMilestone("p", 3)
         },
@@ -154,9 +140,6 @@ upgrades: {
     title: "Faster^2 pumpjacks.",
     description: "^1.1 oil production.",
     cost: new Decimal(200),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,22)|| hasMilestone("p", 2)
         },
@@ -165,9 +148,6 @@ upgrades: {
     title: "Dyed.",
     description: "x2 dye production.",
     cost: new Decimal(500),
-    onPurchase() {
-            player.d.unlocked = true
-        },
         unlocked(){
             return hasUpgrade(this.layer,23)|| hasMilestone("p", 1)
         },
@@ -208,6 +188,9 @@ addLayer("p", {
     exponent: 0.15, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        // add
+        // mult
+        if (hasUpgrade('p', 14)) mult = mult.times(2)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -249,15 +232,37 @@ upgrades:{
     title: "Based Refined Oil",
     description: "Add 5 to the Refined Oil base.",
     cost: new Decimal(4),
+    unlocked(){
+            return hasUpgrade(this.layer,11)
+        },
     },
     13: {
     title: "Plastic dye?",
     description: "Plastic boost dye.",
     cost: new Decimal(10),
+    unlocked(){
+            return hasUpgrade(this.layer,12)
+        },
      effect() {
         return player[this.layer].points.add(1).pow(0.5)
         },
     effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+    },
+    14: {
+    title: "More plastic",
+    description: "x2 to plastic.",
+    cost: new Decimal(20),
+    unlocked(){
+            return hasUpgrade(this.layer,13)
+        },
+    },
+    15: {
+    title: "Distillation!",
+    description: "Get 1% off Refined Oil/s.",
+    cost: new Decimal(50),
+    unlocked(){
+            return hasUpgrade(this.layer,14)
+        },
     },
 },
 milestones: {
@@ -270,21 +275,25 @@ milestones: {
         requirementDescription: "Get 3 Plastic",
         effectDescription: "Keep upgrade 14 and 24 in Refined Oil.",
         done() { return player.p.points.gte(3) },
+        unlocked() { return hasMilestone(this.layer, 0) },
     },
     2: {
         requirementDescription: "Get 7 Plastic",
         effectDescription: "Keep upgrade 13 and 23 in Refined Oil.",
         done() { return player.p.points.gte(7) },
+        unlocked() { return hasMilestone(this.layer, 1) },
     },
     3: {
         requirementDescription: "Get 15 Plastic",
         effectDescription: "You know it by now. Keep upgrade 12 and 22 in Refined Oil.",
         done() { return player.p.points.gte(15) },
+        unlocked() { return hasMilestone(this.layer, 2) },
     },
     4: {
         requirementDescription: "Get 30 Plastic",
         effectDescription: "Keep upgrade 11 and 21 in Refined Oil.",
         done() { return player.p.points.gte(30) },
+        unlocked() { return hasMilestone(this.layer, 3) },
     },
 },
 }),
@@ -330,6 +339,9 @@ addLayer("d", {
         if (hasUpgrade('d', 13)) gain = gain.times(2)
         if (hasUpgrade('d', 22)) gain = gain.times(upgradeEffect('d', 22))
         if (hasUpgrade('p', 13)) gain = gain.times(upgradeEffect('p', 13))
+        if (hasUpgrade('rd', 11)) gain = gain.times(2)
+        if (hasUpgrade('yd', 11)) gain = gain.times(2)
+        if (hasUpgrade('bd', 11)) gain = gain.times(2)
         // exponents
         if (hasUpgrade('p', 11)) gain = gain.pow(1.2)
         return gain
@@ -519,6 +531,28 @@ addLayer("c", {
             ["rd","yd","bd"],
         ]]
     ],
+    getUpgradeGlowColor() {
+        const dyeLayers = [
+            { id: "rd", color: "#ff4444" }, // Red
+            { id: "yd", color: "#eeff35" }, // Yellow
+            { id: "bd", color: "#491ef8" }, // Blue
+        ]
+        for (let dye of dyeLayers) {
+            for (let id in layers[dye.id].upgrades) {
+                if (isNaN(id)) continue // Skips "rows" and "cols"
+                if (!hasUpgrade(dye.id, id) && tmp[dye.id].upgrades[id].unlocked && canAffordUpgrade(dye.id, id)) {
+                    return dye.color
+                }
+            }
+        }
+        return null
+    },
+    shouldNotify() {
+        return layers.c.getUpgradeGlowColor() !== null
+    },
+    glowColor() {
+        return layers.c.getUpgradeGlowColor() || "#ff0000"
+    },
 })
 addLayer("rd", {
     name: "Red Dye",
@@ -531,8 +565,33 @@ addLayer("rd", {
     baseAmount() { return player.d.points },
     requires: new Decimal(2500),
     type: "normal",
-    exponent: 0.5,
+    exponent: 0.2,
     startData() { return { unlocked: true, points: new Decimal(0) } },
+    hotkeys: [
+        {key: "R", description: "R: Reset for Red Dye", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    tabFormat: {
+    "upgrades": {
+        content: [
+        "main-display",
+        "prestige-button",
+        "blank",
+        "upgrades",
+        ],
+    },
+    "Milestones": {
+        content: [
+            "milestones"
+        ],
+    },
+},
+upgrades:{
+    11:{
+    title: "Red dye.",
+    description: "x2 dye.",
+    cost: new Decimal(1),
+    },
+},
 })
 addLayer("yd", {
     name: "Yellow Dye",
@@ -545,8 +604,33 @@ addLayer("yd", {
     baseAmount() { return player.d.points },
     requires: new Decimal(2500),
     type: "normal",
-    exponent: 0.5,
+    exponent: 0.2,
     startData() { return { unlocked: true, points: new Decimal(0) } },
+    hotkeys: [
+        {key: "y", description: "y: Reset for Yellow Dye", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    tabFormat: {
+    "upgrades": {
+        content: [
+        "main-display",
+        "prestige-button",
+        "blank",
+        "upgrades",
+        ],
+    },
+    "Milestones": {
+        content: [
+            "milestones"
+        ],
+    },
+},
+upgrades:{
+    11:{
+    title: "Yellow dye.",
+    description: "x2 dye.",
+    cost: new Decimal(1),
+    },
+},
 })
 addLayer("bd", {
     name: "Blue Dye",
@@ -559,6 +643,31 @@ addLayer("bd", {
     baseAmount() { return player.d.points },
     requires: new Decimal(2500),
     type: "normal",
-    exponent: 0.5,
+    exponent: 0.2,
     startData() { return { unlocked: true, points: new Decimal(0) } },
+    hotkeys: [
+        {key: "b", description: "b: Reset for Blue Dye", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    tabFormat: {
+    "upgrades": {
+        content: [
+        "main-display",
+        "prestige-button",
+        "blank",
+        "upgrades",
+        ],
+    },
+    "Milestones": {
+        content: [
+            "milestones"
+        ],
+    },
+},
+upgrades:{
+    11:{
+    title: "Blue dye.",
+    description: "x2 dye.",
+    cost: new Decimal(1),
+    },
+},
 })
