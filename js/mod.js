@@ -50,6 +50,7 @@ function getPointGen() {
 	if (hasUpgrade('r', 14)) gain = gain.times(2)
 	if (hasUpgrade('d', 11)) gain = gain.times(2)
 	if (hasUpgrade('r', 21)) gain = gain.times(upgradeEffect('r', 21))
+	if (hasUpgrade('d', 23)) gain = gain.times(upgradeEffect('d', 23))	
 	// exponents
 	if (hasUpgrade('r', 23)) gain = gain.pow(1.1)
 	if (hasUpgrade('d', 14)) gain = gain.pow(1.1)
