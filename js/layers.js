@@ -322,7 +322,7 @@ upgrades:{
     22: {
     title: "Plastic Oil.",
     description: "Plastic boost Oil.",
-    cost: new Decimal(1e11),
+    cost: new Decimal(1e14),
     unlocked(){
             return hasUpgrade(this.layer,21)
         },
@@ -334,7 +334,7 @@ upgrades:{
     23: {
     title: "Stronger buyable.",
     description: "+0.1 base to 'Boost Oil' buyable.",
-    cost: new Decimal(5e15),
+    cost: new Decimal(5e19),
     unlocked() { 
         return hasUpgrade(this.layer, 22)
         },
@@ -342,7 +342,7 @@ upgrades:{
     24: {
     title: "Blue Boost",
     description: "^1.1 to Blue Dye gain.",
-    cost: new Decimal(2e17),
+    cost: new Decimal(2e23),
     unlocked() { 
         return hasUpgrade(this.layer, 23)
         },
@@ -350,7 +350,7 @@ upgrades:{
     25: {
     title: "Blue Upgrades",
     description: "Unlock more Blue Dye upgrades.",
-    cost: new Decimal(1e20),
+    cost: new Decimal(1e26),
     unlocked() { 
         return hasUpgrade(this.layer, 24)
         },
@@ -591,7 +591,7 @@ upgrades:{
     25: {
     title: "Newer layer?",
     description: "Unlock the colored dye layer!",
-    cost: new Decimal(1000),
+    cost: new Decimal(10000),
         unlocked(){
             return hasUpgrade(this.layer,24)
         },
@@ -802,7 +802,7 @@ upgrades:{
     14:{
     title: "Red Refined Oil.",
     description: "10 to the Refined Oil base.",
-    cost: new Decimal(150),
+    cost: new Decimal(1000),
     unlocked() { return hasUpgrade(this.layer, 13) },
     },
     15:{
@@ -895,7 +895,7 @@ upgrades:{
     14:{
     title: "More Yellow dye.",
     description: "^1.2 dye.",
-    cost: new Decimal(150),
+    cost: new Decimal(1000),
     unlocked() { return hasUpgrade(this.layer, 13) },
     },
     15:{
@@ -988,7 +988,7 @@ upgrades:{
     14:{
     title: "Blue Oil.",
     description: "^1.1 Oil.",
-    cost: new Decimal(150),
+    cost: new Decimal(1000),
     unlocked() { return hasUpgrade(this.layer, 13) },
     },
     15:{
