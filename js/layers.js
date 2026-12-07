@@ -13,6 +13,8 @@ addLayer("r", {
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
+    softcap: new Decimal(1e15), 
+    softcapPower: new Decimal(0.25),
     doReset(resettingLayer) {
         // Don't reset if triggered by the same row or a lower row
         if (layers[resettingLayer].row <= this.row || ["rd", "bd", "yd"].includes(resettingLayer)) return;
@@ -63,7 +65,9 @@ addLayer("r", {
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
-        return new Decimal(1)
+        let exp = new Decimal(1)
+        if (hasUpgrade('rd', 23)) exp = exp.times(1.05)
+        return exp
     },
     row: 0, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
@@ -169,7 +173,7 @@ upgrades: {
     31: {
     title: "RYB.",
     description: "^1.1 to Red, Yellow and Blue dye gain.",
-    cost: new Decimal(1e200),
+    cost: new Decimal(2e20),
     unlocked() { 
         return hasUpgrade(this.layer, 25) && hasUpgrade("rd", 15) 
         },
@@ -177,7 +181,7 @@ upgrades: {
     32: {
     title: "Refined Plastic.",
     description: "^1.1 to Plastic gain.",
-    cost: new Decimal(1e220),
+    cost: new Decimal(1e21),
         unlocked(){
             return hasUpgrade(this.layer,31)
         },
@@ -185,7 +189,7 @@ upgrades: {
     33: {
     title: "Stronger buyable!",
     description: "+0.1 base to 'Boost Oil' buyable.",
-    cost: new Decimal(1e240),
+    cost: new Decimal(1e22),
     unlocked() { 
         return hasUpgrade(this.layer, 32)
         },
@@ -193,7 +197,7 @@ upgrades: {
     34: {
     title: "Red Boost",
     description: "^1.1 to Red Dye gain.",
-    cost: new Decimal(1e270),
+    cost: new Decimal(1e24),
     unlocked() { 
         return hasUpgrade(this.layer, 33)
         },
@@ -201,7 +205,7 @@ upgrades: {
     35: {
     title: "Red Upgrades",
     description: "Unlock more Red Dye upgrades.",
-    cost: new Decimal(1e300),
+    cost: new Decimal(1e28),
     unlocked() { 
         return hasUpgrade(this.layer, 34)
         },
@@ -235,12 +239,14 @@ addLayer("p", {
         mult = new Decimal(1)
         // mult
         if (hasUpgrade('p', 14)) mult = mult.times(2)
+        if (hasUpgrade('bd', 21)) mult = mult.times(upgradeEffect('bd', 21))
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
         let exp = new Decimal(1)
         if (hasUpgrade('d', 32)) exp = exp.times(1.1)
         if (hasUpgrade('r', 32)) exp = exp.times(1.1)
+        if (hasUpgrade('bd', 23)) exp = exp.times(1.05)
         return exp
     },
     row: 1, // Row the layer is in on the tree (0 is the first row)
@@ -314,7 +320,7 @@ upgrades:{
     21: {
     title: "BRY.",
     description: "^1.1 to Blue, Red and Yellow dye gain.",
-    cost: new Decimal(1e7),
+    cost: new Decimal(4000),
     unlocked() { 
         return hasUpgrade(this.layer, 15) && hasUpgrade("bd", 15) 
         },
@@ -322,7 +328,7 @@ upgrades:{
     22: {
     title: "Plastic Oil.",
     description: "Plastic boost Oil.",
-    cost: new Decimal(1e14),
+    cost: new Decimal(1e4),
     unlocked(){
             return hasUpgrade(this.layer,21)
         },
@@ -334,7 +340,7 @@ upgrades:{
     23: {
     title: "Stronger buyable.",
     description: "+0.1 base to 'Boost Oil' buyable.",
-    cost: new Decimal(5e19),
+    cost: new Decimal(25e3),
     unlocked() { 
         return hasUpgrade(this.layer, 22)
         },
@@ -342,7 +348,7 @@ upgrades:{
     24: {
     title: "Blue Boost",
     description: "^1.1 to Blue Dye gain.",
-    cost: new Decimal(2e23),
+    cost: new Decimal(5e4),
     unlocked() { 
         return hasUpgrade(this.layer, 23)
         },
@@ -350,7 +356,7 @@ upgrades:{
     25: {
     title: "Blue Upgrades",
     description: "Unlock more Blue Dye upgrades.",
-    cost: new Decimal(1e26),
+    cost: new Decimal(1e5),
     unlocked() { 
         return hasUpgrade(this.layer, 24)
         },
@@ -429,7 +435,7 @@ addLayer("d", {
     if (keepMilestone2) {
         setBuyableAmount(this.layer, 11, buyable11Amount);
     }
-},
+    },
     shouldNotify() {
         return hasUpgrade("d", 15) && tmp.d.buyables[11].canAfford
     },
@@ -462,6 +468,7 @@ addLayer("d", {
         if (hasUpgrade('rd', 11)) gain = gain.times(2)
         if (hasUpgrade('yd', 11)) gain = gain.times(2)
         if (hasUpgrade('bd', 11)) gain = gain.times(2)
+        if (hasUpgrade('yd', 21)) gain = gain.times(upgradeEffect('yd', 21))
         // exponents
         if (hasUpgrade('p', 11)) gain = gain.pow(1.2)
         if (hasMilestone('rd', 0)) gain = gain.pow(1.1)
@@ -470,6 +477,8 @@ addLayer("d", {
         if (hasUpgrade('bd', 12)) gain = gain.pow(1.2)
         if (hasUpgrade('rd', 13)) gain = gain.pow(1.2)
         if (hasUpgrade('yd', 14)) gain = gain.pow(1.2)
+        if (hasUpgrade('yd', 23)) gain = gain.pow(1.05)
+        gain = softcap(gain, new Decimal(1e15), new Decimal(0.6))
         return gain
     },
     update(diff) {
@@ -555,7 +564,7 @@ upgrades:{
     22: {
     title: "Dyed dye.",
     description: "Dye boost itself.",
-    cost: new Decimal(500),
+    cost: new Decimal(400),
     effect() {
         return player[this.layer].points.add(1).pow(0.2)
         },
@@ -579,7 +588,7 @@ upgrades:{
     24: {
     title: "Dyed Refined Oil.",
     description: "Dye boost Refined Oil.",
-    cost: new Decimal(4000),
+    cost: new Decimal(6000),
     effect() {
         return player[this.layer].points.add(1).pow(0.15)
         },
@@ -591,7 +600,7 @@ upgrades:{
     25: {
     title: "Newer layer?",
     description: "Unlock the colored dye layer!",
-    cost: new Decimal(10000),
+    cost: new Decimal(25000),
         unlocked(){
             return hasUpgrade(this.layer,24)
         },
@@ -599,7 +608,7 @@ upgrades:{
     31: {
     title: "YRB",
     description: "^1.1 to Yellow, Red and Blue dye gain.",
-    cost: new Decimal(1e20),
+    cost: new Decimal(1e19),
         unlocked(){
             return hasUpgrade(this.layer,25) && hasUpgrade("yd",15)
         },
@@ -607,7 +616,7 @@ upgrades:{
     32: {
     title: "Dyed Plastic.",
     description: "^1.1 to Plastic gain.",
-    cost: new Decimal(1e25),
+    cost: new Decimal(1e20),
         unlocked(){
             return hasUpgrade(this.layer,31)
         },
@@ -615,7 +624,7 @@ upgrades:{
     33: {
     title: "Stronger buyable?",
     description: "+0.1 base to 'Boost Oil' buyable.",
-    cost: new Decimal(1e30),
+    cost: new Decimal(5e20),
     unlocked() { 
         return hasUpgrade(this.layer, 32)
         },
@@ -623,7 +632,7 @@ upgrades:{
     34: {
     title: "Yellow Boost",
     description: "^1.1 to Yellow Dye gain.",
-    cost: new Decimal(1e35),
+    cost: new Decimal(1e21),
     unlocked() { 
         return hasUpgrade(this.layer, 33)
         },
@@ -631,7 +640,7 @@ upgrades:{
     35: {
     title: "Yellow Upgrades",
     description: "Unlock more Yellow Dye upgrades.",
-    cost: new Decimal(1e40),
+    cost: new Decimal(1e22),
     unlocked() { 
         return hasUpgrade(this.layer, 34)
         },
@@ -653,6 +662,9 @@ buyables: {
             if (hasUpgrade('p', 23)) base = base.add(0.1)
             if (hasUpgrade('d', 33)) base = base.add(0.1)
             if (hasUpgrade('r', 33)) base = base.add(0.1)
+            if (hasUpgrade('rd', 24)) base = base.add(0.15)
+            if (hasUpgrade('yd', 24)) base = base.add(0.15)
+            if (hasUpgrade('bd', 24)) base = base.add(0.15)
             return base.pow(x)
         },
         display() {
@@ -661,6 +673,9 @@ buyables: {
             if (hasUpgrade('p', 23)) base = base.add(0.1) // Updates the text to show 1.6x
             if (hasUpgrade('d', 33)) base = base.add(0.1)
             if (hasUpgrade('r', 33)) base = base.add(0.1)
+            if (hasUpgrade('rd', 24)) base = base.add(0.15)
+            if (hasUpgrade('yd', 24)) base = base.add(0.15)
+            if (hasUpgrade('bd', 24)) base = base.add(0.15)
             
             return "Multiplies oil gain by " + format(base) + "x per level.<br>" +
             "Amount: " + formatWhole(amount) + "<br>" +
@@ -750,6 +765,11 @@ addLayer("rd", {
     exponent: 0.2,
     softcap: new Decimal(1000),
     softcapPower: new Decimal(0.2),
+    gainMult() {
+    let mult = new Decimal(1)
+    if (hasUpgrade('rd', 22)) mult = mult.times(10)
+    return mult
+    },
     gainExp() {
     let exp = new Decimal(1)
     if (hasUpgrade("p", 21)) exp = exp.times(1.1)
@@ -811,6 +831,38 @@ upgrades:{
     cost: new Decimal(3500),
     unlocked() { return hasUpgrade(this.layer, 14) },
     },
+    21: {
+    title: "Reder Oil",
+    description: "Red Dye boosts oil",
+    cost: new Decimal(5000),
+    unlocked() { return hasUpgrade("r", 35) || hasUpgrade(this.layer, 21) },
+    effect() { return player[this.layer].points.add(1).pow(1.5) },
+    effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+    },
+    22: {
+    title: "Reder Red",
+    description: "x10 to Red Dye",
+    cost: new Decimal(15e3),
+    unlocked() { return hasUpgrade(this.layer, 21) },
+    },
+    23: {
+    title: "Refinered Oil.",
+    description: "^1.05 Refined Oil",
+    cost: new Decimal(5e4),
+    unlocked() { return hasUpgrade(this.layer, 22) },
+    },
+    24: {
+    title: "Even Stronger Buyable.",
+    description: "+0.15 to 'Boost Oil' buyable.",
+    cost: new Decimal(1e5),
+    unlocked() { return hasUpgrade(this.layer, 23) },
+    },
+    25: {
+    title: "placeholder",
+    description: "placehorlder",
+    cost: new Decimal(1e24),
+    unlocked() { false },
+    },
 },
 milestones:{
     0: {
@@ -842,8 +894,13 @@ addLayer("yd", {
     exponent: 0.2,
     softcap: new Decimal(1000),
     softcapPower: new Decimal(0.2),
-    gainExp() {
-    let exp = new Decimal(1)
+    gainMult() {
+    let mult = new Decimal(1)
+    if (hasUpgrade('yd', 22)) mult = mult.times(10)
+    return mult
+    },
+        gainExp() {
+        let exp = new Decimal(1)
     if (hasUpgrade("p", 21)) exp = exp.times(1.1)
     if (hasUpgrade("d", 31)) exp = exp.times(1.1)
     if (hasUpgrade("d", 34)) exp = exp.times(1.1)
@@ -904,6 +961,38 @@ upgrades:{
     cost: new Decimal(3500),
     unlocked() { return hasUpgrade(this.layer, 14) },
     },
+    21: {
+    title: "Yellower Dye",
+    description: "Yellow Dye boosts Dye",
+    cost: new Decimal(5000),
+    unlocked() { return hasUpgrade("d", 35) || hasUpgrade(this.layer, 21) },
+    effect() { return player[this.layer].points.add(1).pow(0.75) },
+    effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+    },
+    22: {
+    title: "Yellower Yellow",
+    description: "x10 to Yellow Dye",
+    cost: new Decimal(15e3),
+    unlocked() { return hasUpgrade(this.layer, 21) },
+    },
+    23: {
+    title: "Yellowest Dye",
+    description: "^1.05 Dye",
+    cost: new Decimal(5e4),
+    unlocked() { return hasUpgrade(this.layer, 22) },
+    },
+    24: {
+    title: "Even Stronger Buyable!",
+    description: "+0.15 to 'Boost Oil' buyable",
+    cost: new Decimal(1e5),
+    unlocked() { return hasUpgrade(this.layer, 23) },
+    },
+    25: {
+    title: "placeholder",
+    description: "placehorlder",
+    cost: new Decimal(1e24),
+    unlocked() { false },
+    },
 },
 milestones:{
     0: {
@@ -935,6 +1024,11 @@ addLayer("bd", {
     exponent: 0.2,
     softcap: new Decimal(1000),
     softcapPower: new Decimal(0.2),
+    gainMult() {
+    let mult = new Decimal(1)
+    if (hasUpgrade('bd', 22)) mult = mult.times(10)
+    return mult
+    },
     gainExp() {
     let exp = new Decimal(1)
     if (hasUpgrade("p", 21)) exp = exp.times(1.1)
@@ -996,6 +1090,38 @@ upgrades:{
     description: "Get more Plastic upgrades.",
     cost: new Decimal(3500),
     unlocked() { return hasUpgrade(this.layer, 14) },
+    },
+    21: {
+    title: "Bluer Plastic",
+    description: "Blue Dye boost Plastic",
+    cost: new Decimal(5000),
+    unlocked() { return hasUpgrade("p", 25) || hasUpgrade(this.layer, 21) },
+    effect() { return player[this.layer].points.add(1).pow(0.5) },
+    effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+    },
+    22: {
+    title: "Bluer Blue",
+    description: "x10 to Blue Dye",
+    cost: new Decimal(15e3),
+    unlocked() { return hasUpgrade(this.layer, 21) },
+    },
+    23: {
+    title: "Bluest Plastic",
+    description: "^1.05 Plastic",
+    cost: new Decimal(5e4),
+    unlocked() { return hasUpgrade(this.layer, 22) },
+    },
+    24: {
+    title: "Even Stronger Buyable?",
+    description: "+0.15 to 'Boost Oil' buyable",
+    cost: new Decimal(1e5),
+    unlocked() { return hasUpgrade(this.layer, 23) },
+    },
+    25: {
+    title: "placeholder",
+    description: "placehorlder",
+    cost: new Decimal(1e24),
+    unlocked() { false },
     },
 },
 milestones:{

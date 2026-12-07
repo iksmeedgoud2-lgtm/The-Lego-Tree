@@ -54,6 +54,7 @@ function getPointGen() {
 	if (hasUpgrade('r', 21)) gain = gain.times(upgradeEffect('r', 21))
 	if (hasUpgrade('d', 23)) gain = gain.times(upgradeEffect('d', 23))	
 	if (hasUpgrade('p', 22)) gain = gain.times(upgradeEffect('p', 22))
+	if (hasUpgrade('rd', 21)) gain = gain.times(upgradeEffect('rd', 21))
 	// Buyables mult
 	gain = gain.times(buyableEffect('d', 11))
 	// exponents
@@ -75,7 +76,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.points.gte(new Decimal("e550"))
+	return player.points.gte(new Decimal("e165"))
 }
 
 
