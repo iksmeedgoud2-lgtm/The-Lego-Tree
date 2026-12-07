@@ -18,8 +18,10 @@ let VERSION = {
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<p style="font-size: 14px; opacity: 0.8;">
+		Disclaimer: This is an unofficial, non-commercial fan project. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize, or endorse this game. </p><br>
 	<h3>v1.0</h3><br>
-		- Added first 5 layers with some upgrades/ milestones and buyables.<br>`
+		- Added first 6 layers with some upgrades/ milestones and buyables.<br>`
 
 let winText = `Congratulations! You have reached the end and beaten this game, but for now...`
 
@@ -73,7 +75,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.points.gte(new Decimal("e700"))
+	return player.points.gte(new Decimal("e580"))
 }
 
 
