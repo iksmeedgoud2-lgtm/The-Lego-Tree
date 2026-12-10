@@ -21,7 +21,7 @@ let changelog = `<h1>Changelog:</h1><br>
 	<p style="font-size: 14px; opacity: 0.8;">
 		Disclaimer: This is an unofficial, non-commercial fan project. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize, or endorse this game. </p><br>
 	<h3>v1.0</h3><br>
-		- Added first 9 layers with some upgrades/ milestones and buyables.<br>`
+		- Added first 12 layers with some upgrades/ milestones and buyables.<br>`
 
 	let winText = `Congratulations! You have reached the end and beaten this game, but for now...`
 
@@ -55,6 +55,9 @@ function getPointGen() {
 	if (hasUpgrade('d', 23)) gain = gain.times(upgradeEffect('d', 23))	
 	if (hasUpgrade('p', 22)) gain = gain.times(upgradeEffect('p', 22))
 	if (hasUpgrade('rd', 21)) gain = gain.times(upgradeEffect('rd', 21))
+	if (hasUpgrade('rb', 21)) gain = gain.times(upgradeEffect('rb', 21))
+	if (hasUpgrade('od', 11)) gain = gain.times(upgradeEffect('od', 11))
+	if (hasUpgrade('pd', 14)) gain = gain.times(upgradeEffect('pd', 14))
 	// Buyables mult
 	gain = gain.times(buyableEffect('d', 11))
 	// exponents
@@ -69,6 +72,7 @@ function getPointGen() {
 
 // You can add non-layer related variables that should to into "player" and be saved here, along with default values
 function addedPlayerData() { return {
+	unlockedSecondaryDyes: [],
 	}}
 
 // Display extra things at the top of the page
@@ -77,7 +81,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.points.gte(new Decimal("1e300"))
+	return player.points.gte(new Decimal("1e550"))
 	}
 
 
